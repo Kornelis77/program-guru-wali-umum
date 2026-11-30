@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Program Guru Wali — Umum Semua Sekolah</title>
+<meta name="description" content="Aplikasi mandiri catatan dan laporan guru wali untuk semua sekolah. Tanpa akun, data tersimpan aman di HP masing-masing guru.">
+<style>
+:root{
+  --green:#157347; --green-dark:#0f5132; --green-soft:#e6f4ec; --amber:#b45309; --amber-soft:#fdf3e3;
+  --red:#b02a2a; --ink:#1c2420; --muted:#5b6b62; --line:#d8e2dc; --bg:#f4f7f5; --card:#ffffff;
+  --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45; padding-bottom:86px;}
+header.top{background:linear-gradient(135deg,var(--green-dark),var(--green)); color:#fff; padding:18px 16px 14px; position:sticky; top:0; z-index:20; box-shadow:0 2px 10px rgba(0,0,0,.15);}
+header.top .school{font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.85;}
+header.top h1{margin:2px 0 0; font-size:21px; font-weight:800;}
+header.top .sub{font-size:13px; opacity:.9; margin-top:2px;}
+main{max-width:760px; margin:0 auto; padding:14px 12px 8px;}
+.view{display:none;}
+.view.active{display:block;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:12px;}
+.card h2{margin:0 0 8px; font-size:17px;}
+.card h3{margin:0 0 6px; font-size:15px;}
+.muted{color:var(--muted); font-size:13.5px;}
+.small{font-size:13px;}
+.stats{display:flex; gap:10px;}
+.stat{flex:1; background:var(--green-soft); border-radius:12px; padding:10px; text-align:center;}
+.stat b{display:block; font-size:22px; color:var(--green-dark);}
+.stat span{font-size:12px; color:var(--muted);}
+button{font:inherit; cursor:pointer;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:11px; padding:11px 16px; font-weight:700; background:var(--green); color:#fff; text-decoration:none;}
+.btn:active{transform:scale(.98);}
+.btn.block{display:flex; width:100%;}
+.btn.ghost{background:#fff; color:var(--green-dark); border:1.5px solid var(--green);}
+.btn.soft{background:var(--green-soft); color:var(--green-dark);}
+.btn.warn{background:#fff; color:var(--red); border:1.5px solid #e5b4b4;}
+.btn.sm{padding:7px 12px; font-size:13.5px; border-radius:9px;}
+label.f{display:block; font-weight:700; font-size:13.5px; margin:12px 0 5px;}
+label.f:first-child{margin-top:0;}
+input[type=text],input[type=tel],input[type=date],input[type=month],select,textarea{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font:inherit; background:#fff;}
+textarea{resize:vertical; min-height:64px;}
+.row{display:flex; gap:8px;}
+.row>*{flex:1;}
+.list-item{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line);}
+.list-item:last-child{border-bottom:none;}
+.list-item .grow{flex:1; min-width:0;}
+.list-item .name{font-weight:700;}
+.badge{display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:.02em;}
+.badge.ok{background:var(--green-soft); color:var(--green-dark);}
+.badge.att{background:var(--amber-soft); color:var(--amber);}
+.badge.grey{background:#eef1ef; color:var(--muted);}
+.cat-title{font-weight:800; margin:16px 0 6px; font-size:14px; letter-spacing:.03em; color:var(--green-dark); text-transform:uppercase;}
+.chip{display:block; width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:11px; padding:10px 12px; margin-bottom:7px; font-size:14.5px; line-height:1.4;}
+.chip .code{font-weight:800; color:var(--green); margin-right:6px;}
+.chip.on{border-color:var(--green); background:var(--green-soft);}
+.chip.on .code{color:var(--green-dark);}
+.status-row{display:flex; gap:8px;}
+.status-row .chip{text-align:center; font-weight:700;}
+.status-row .chip.on-baik{border-color:var(--green); background:var(--green-soft);}
+.status-row .chip.on-perlu{border-color:var(--amber); background:var(--amber-soft);}
+nav.bottom{position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:30; padding-bottom:env(safe-area-inset-bottom);}
+nav.bottom button{flex:1; background:none; border:none; padding:9px 2px 10px; font-size:11.5px; font-weight:700; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px;}
+nav.bottom button .ic{font-size:20px; line-height:1;}
+nav.bottom button.on{color:var(--green-dark);}
+.toast{position:fixed; left:50%; bottom:100px; transform:translateX(-50%) translateY(20px); background:#17352a; color:#fff; padding:10px 18px; border-radius:99px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:88vw; text-align:center;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.empty{padding:18px 8px; text-align:center; color:var(--muted);}
+details.more summary{cursor:pointer; font-weight:700; color:var(--green-dark); padding:6px 0;}
+.report-text{white-space:pre-wrap; background:#fbfdfc; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:14.5px;}
+#print-area{display:none;}
+@media print{
+  body>*{display:none !important;}
+  #print-area{display:block !important; color:#000; font-size:12.5px;}
+  #print-area table{border-collapse:collapse; width:100%; margin-top:10px;}
+  #print-area th,#print-area td{border:1px solid #444; padding:5px 6px; vertical-align:top; text-align:left; font-size:11.5px;}
+  #print-area h1{font-size:16px; text-align:center; margin:0;}
+  #print-area h2{font-size:13.5px; text-align:center; margin:2px 0 0; font-weight:600;}
+  #print-area .kop{text-align:center; border-bottom:3px double #000; padding-bottom:8px; margin-bottom:12px;}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="school">Untuk Semua Sekolah</div>
+  <h1>Program Guru Wali</h1>
+  <div class="sub">Catatan pertemuan, jurnal, dan laporan — mandiri, tanpa akun.</div>
+</header>
+
+<main>
+  <!-- BERANDA -->
+  <section id="view-beranda" class="view active">
+    <div class="card">
+      <h2>Selamat datang, Bapak/Ibu Guru Wali</h2>
+      <p class="muted" style="margin:0">Aplikasi ini membantu mencatat pertemuan guru wali setiap Jumat, menyusun jurnal dan rekap bulanan, serta menyiapkan laporan untuk orang tua. Semua data tersimpan <b>di HP ini</b> — tidak dikirim ke mana pun.</p>
+    </div>
+    <div class="card">
+      <h3>Profil Guru Wali</h3>
+      <label class="f" for="p-nama">Nama Guru Wali</label>
+      <input type="text" id="p-nama" placeholder="Contoh: Indrawan Mansa, S.Pd.">
+      <label class="f" for="p-sekolah">Nama Sekolah</label>
+      <input type="text" id="p-sekolah">
+      <div class="row">
+        <div>
+          <label class="f" for="p-ta">Tahun Ajaran</label>
+          <input type="text" id="p-ta" placeholder="2026/2027">
+        </div>
+        <div>
+          <label class="f" for="p-kepsek">Nama Kepala Sekolah</label>
+          <input type="text" id="p-kepsek" placeholder="Untuk tanda tangan laporan">
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn block" id="p-simpan">Simpan Profil</button>
+    </div>
+    <div class="card">
+      <h3>Ringkasan</h3>
+      <div class="stats">
+        <div class="stat"><b id="s-murid">0</b><span>Murid binaan</span></div>
+        <div class="stat"><b id="s-sesi">0</b><span>Sesi tercatat</span></div>
+        <div class="stat"><b id="s-perlu">0</b><span>Perlu perhatian (sesi terakhir)</span></div>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn block" id="btn-sesi-baru-home">+ Mulai Sesi Pertemuan Baru</button>
+    </div>
+    <div class="card">
+      <h3>Kelola Data</h3>
+      <p class="muted" style="margin-top:0">Unduh cadangan secara berkala agar data aman bila HP berganti. File cadangan dapat dipulihkan di HP mana pun melalui tombol impor.</p>
+      <div class="row">
+        <button class="btn soft" id="btn-ekspor">⬇ Unduh Cadangan</button>
+        <button class="btn soft" id="btn-impor">⬆ Impor Cadangan</button>
+      </div>
+      <input type="file" id="file-impor" accept="application/json" style="display:none">
+      <div style="height:10px"></div>
+      <button class="btn warn block" id="btn-reset">Hapus Semua Data di HP Ini</button>
+    </div>
+    <p class="muted" style="text-align:center">Program Guru Wali • TBTQ (Tuntas Baca Tulis Qur'an) adalah program inti guru wali.</p>
+  </section>
+
+  <!-- DATA MURID -->
+  <section id="view-murid" class="view">
+    <div class="card">
+      <h2 id="m-form-title">Tambah Murid</h2>
+      <input type="hidden" id="m-id">
+      <label class="f" for="m-nama">Nama Murid</label>
+      <input type="text" id="m-nama" placeholder="Nama lengkap murid">
+      <div class="row">
+        <div>
+          <label class="f" for="m-kelas">Kelas</label>
+          <input type="text" id="m-kelas" placeholder="Contoh: VII-A">
+        </div>
+        <div>
+          <label class="f" for="m-wa">No. WhatsApp Orang Tua</label>
+          <input type="tel" id="m-wa" placeholder="08xxxxxxxxxx">
+        </div>
+      </div>
+      <label class="f" for="m-ortu">Nama Orang Tua / Wali</label>
+      <input type="text" id="m-ortu" placeholder="Nama ayah/ibu/wali">
+      <div style="height:12px"></div>
+      <div class="row">
+        <button class="btn" id="m-simpan">Simpan Murid</button>
+        <button class="btn ghost" id="m-batal" style="display:none">Batal Ubah</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Daftar Murid Binaan (<span id="m-count">0</span>)</h2>
+      <div id="m-list"></div>
+    </div>
+  </section>
+
+  <!-- CATATAN -->
+  <section id="view-catatan" class="view">
+    <div id="cat-list-wrap">
+      <div class="card">
+        <h2>Sesi Pertemuan</h2>
+        <label class="f" for="c-tanggal">Tanggal Pertemuan</label>
+        <input type="date" id="c-tanggal">
+        <label class="f">Media Pertemuan</label>
+        <div class="status-row" id="c-media-row">
+          <button type="button" class="chip on-baik" data-media="tatap_muka">Tatap Muka</button>
+          <button type="button" class="chip" data-media="grup_wa">Grup WhatsApp</button>
+        </div>
+        <label class="f" for="c-tema">Tema / Kegiatan</label>
+        <input type="text" id="c-tema" placeholder="Contoh: Kerja Bakti, Pembinaan Rutin, Cek Hafalan TBTQ">
+        <div style="height:12px"></div>
+        <button class="btn block" id="c-buat">Buat Sesi &amp; Mulai Mengisi</button>
+      </div>
+      <div class="card">
+        <h2>Riwayat Sesi</h2>
+        <div id="c-list"></div>
+      </div>
+    </div>
+    <div id="cat-detail-wrap" style="display:none">
+      <div class="card">
+        <button class="btn ghost sm" id="cat-kembali">← Kembali ke Daftar Sesi</button>
+        <h2 id="d-judul" style="margin-top:10px">Sesi</h2>
+        <p class="muted" id="d-meta" style="margin:0"></p>
+        <p class="small" id="d-progress" style="margin:6px 0 0"></p>
+        <div style="height:8px"></div>
+        <button class="btn warn sm" id="d-hapus">Hapus Sesi Ini</button>
+      </div>
+      <div class="card">
+        <h3>Isi Catatan per Murid</h3>
+        <div id="d-list"></div>
+      </div>
+    </div>
+    <div id="cat-entry-wrap" style="display:none">
+      <div class="card">
+        <button class="btn ghost sm" id="e-kembali">← Kembali ke Sesi</button>
+        <h2 id="e-nama" style="margin-top:10px">Murid</h2>
+        <p class="muted" id="e-meta" style="margin:0"></p>
+        <div id="e-cats"></div>
+        <div class="cat-title">Status</div>
+        <div class="status-row" id="e-status-row">
+          <button type="button" class="chip" data-status="baik">Baik</button>
+          <button type="button" class="chip" data-status="perlu_perhatian">Perlu Perhatian</button>
+        </div>
+        <label class="f" for="e-tindak">Tindak Lanjut (opsional)</label>
+        <textarea id="e-tindak" placeholder="Contoh: Disepakati target hafalan 5 ayat pekan depan; orang tua diminta mendampingi belajar di rumah."></textarea>
+        <label class="f" for="e-khusus">Catatan Khusus (opsional)</label>
+        <textarea id="e-khusus" placeholder="Catatan bebas di luar pilihan di atas."></textarea>
+        <div style="height:14px"></div>
+        <button class="btn block" id="e-simpan">Simpan Catatan Murid Ini</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="view-laporan" class="view">
+    <div class="card">
+      <h2>Jurnal Sesi Pertemuan</h2>
+      <label class="f" for="l-sesi">Pilih Sesi</label>
+      <select id="l-sesi"></select>
+      <div style="height:10px"></div>
+      <div class="row">
+        <button class="btn soft" id="l-lihat-jurnal">Lihat Jurnal</button>
+        <button class="btn" id="l-cetak-jurnal">Cetak Jurnal</button>
+      </div>
+      <div id="l-jurnal" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>Rekap Laporan Bulanan</h2>
+      <label class="f" for="l-bulan">Pilih Bulan</label>
+      <input type="month" id="l-bulan">
+      <div style="height:10px"></div>
+      <div class="row">
+        <button class="btn soft" id="l-lihat-rekap">Lihat Rekap</button>
+        <button class="btn" id="l-cetak-rekap">Cetak Laporan Bulanan</button>
+      </div>
+      <div id="l-rekap" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>Laporan untuk Orang Tua</h2>
+      <p class="muted" style="margin-top:0">Pilih sesi, lalu kirim laporan tiap murid ke WhatsApp orang tuanya satu per satu. Periksa dulu isi laporannya sebelum mengirim.</p>
+      <label class="f" for="l-sesi-ortu">Pilih Sesi</label>
+      <select id="l-sesi-ortu"></select>
+      <div style="height:10px"></div>
+      <button class="btn soft block" id="l-muat-ortu">Muat Daftar Murid</button>
+      <div id="l-ortu-list" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button data-nav="beranda" class="on"><span class="ic">🏠</span>BERANDA</button>
+  <button data-nav="murid"><span class="ic">👥</span>DATA MURID</button>
+  <button data-nav="catatan"><span class="ic">📝</span>CATATAN</button>
+  <button data-nav="laporan"><span class="ic">📄</span>LAPORAN</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="print-area"></div>
+
+<script>
+"use strict";
+/* ============ BANK PILIHAN (redaksi resmi catatan guru wali) ============ */
+var BANK = {
+  akademik: {label:"Akademik", items:{
+    A1:"Nilai dan pemahaman materi sangat baik, konsisten di semua mata pelajaran.",
+    A2:"Hasil belajar baik dan stabil, mengikuti pembelajaran dengan baik.",
+    A3:"Ada peningkatan hasil belajar dibanding bulan sebelumnya.",
+    A4:"Mengikuti ritme pembelajaran dengan baik, tugas terkumpul lengkap.",
+    A5:"Perlu meningkatkan fokus dan ketelitian saat belajar di kelas.",
+    A6:"Beberapa tugas belum terkumpul tepat waktu, perlu pendampingan belajar.",
+    A7:"Hasil belajar menurun bulan ini, perlu perhatian dan pendampingan khusus.",
+    A8:"Aktif bertanya dan berdiskusi, pemahaman materi berkembang baik."}},
+  karakter: {label:"Karakter", items:{
+    K1:"Disiplin, sopan, dan bertanggung jawab dalam keseharian di sekolah.",
+    K2:"Sikap baik, mudah bekerja sama dan membantu teman.",
+    K3:"Percaya diri tampil dan berbicara di depan kelompok.",
+    K4:"Perlu meningkatkan kedisiplinan waktu dan kepatuhan pada aturan.",
+    K5:"Kurang fokus saat kegiatan kelompok, perlu pendekatan dan motivasi.",
+    K6:"Menunjukkan toleransi dan kepedulian tinggi antarteman.",
+    K7:"Masih perlu dibina dalam mengelola emosi dan menyelesaikan masalah dengan teman.",
+    K8:"Konsisten mengumpulkan tugas tepat waktu dan menjaga kerapian."}},
+  nonakademik: {label:"Non-Akademik", items:{
+    N1:"Aktif mengikuti kegiatan ekstrakurikuler sesuai minatnya dengan antusias.",
+    N2:"Menunjukkan perkembangan baik pada minat dan bakatnya bulan ini.",
+    N3:"Aktif berlatih olahraga dan menjaga kebugaran dengan baik.",
+    N4:"Aktif dalam kegiatan seni dan tampil percaya diri.",
+    N5:"Aktif di kegiatan pramuka/organisasi dan menunjukkan jiwa kepemimpinan.",
+    N6:"Minat dan bakatnya masih perlu digali, belum aktif di kegiatan tambahan.",
+    N7:"Mengikuti kegiatan non-akademik secukupnya, perlu dorongan untuk lebih aktif.",
+    N8:"Menonjol dalam kegiatan non-akademik bulan ini."}},
+  tbtq: {label:"TBTQ (Hafalan)", items:{
+    T1:"Hafalan lancar dan bertambah, menyetor hafalan dengan baik bulan ini.",
+    T2:"Hafalan bertambah secara bertahap dan konsisten.",
+    T3:"Hafalan cukup baik, perlu pengulangan agar lebih lancar.",
+    T4:"Masih perlu dibimbing dalam membaca Al-Qur'an dengan benar.",
+    T5:"Belum menyetor hafalan bulan ini, perlu motivasi dan pendampingan.",
+    T6:"Kemampuan baca tulis Al-Qur'an berkembang baik.",
+    T7:"Hafalan kuat dan menjadi contoh bagi teman-temannya.",
+    T8:"Progres hafalan lambat bulan ini, perlu kesepakatan target hafalan berikutnya."}}
+};
+var CATS = ["akademik","karakter","nonakademik","tbtq"];
+
+/* ============ STATE (tersimpan lokal di HP ini) ============ */
+var LS_KEY = "guruwali_umum_v1";
+function defaultState(){
+  return { profile:{ nama:"", sekolah:"", tahunAjaran:"2026/2027", kepsek:"" },
+           students:[], sessions:[] };
+}
+function loadState(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(raw){ var s = JSON.parse(raw); if(s && s.students && s.sessions) return s; } }catch(e){}
+  return defaultState();
+}
+var S = loadState();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast("Penyimpanan HP penuh/gagal menyimpan."); } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ============ UTIL ============ */
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var toastTimer = null;
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 2400); }
+var BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var HARI_ID = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+function fmtTanggal(iso){
+  if(!iso) return "-";
+  var d = new Date(iso + "T00:00:00");
+  if(isNaN(d.getTime())) return iso;
+  return HARI_ID[d.getDay()] + ", " + d.getDate() + " " + BULAN_ID[d.getMonth()] + " " + d.getFullYear();
+}
+function namaBulan(ym){ if(!ym) return "-"; var p=ym.split("-"); return BULAN_ID[parseInt(p[1],10)-1] + " " + p[0]; }
+function mediaLabel(m){ return m === "grup_wa" ? "Grup WhatsApp" : "Tatap Muka"; }
+function statusLabel(s){ return s === "perlu_perhatian" ? "Perlu Perhatian" : "Baik"; }
+function studentById(id){ for(var i=0;i<S.students.length;i++) if(S.students[i].id===id) return S.students[i]; return null; }
+function sessionById(id){ for(var i=0;i<S.sessions.length;i++) if(S.sessions[i].id===id) return S.sessions[i]; return null; }
+function sentencesFor(cat, codes){
+  if(!codes || !codes.length) return "";
+  return codes.map(function(c){ return BANK[cat].items[c] || c; }).join(" ");
+}
+function normalizeWA(num){
+  var d = String(num||"").replace(/\D/g,"");
+  if(!d) return "";
+  if(d.charAt(0)==="0") d = "62" + d.slice(1);
+  return d;
+}
+
+/* ============ NAVIGASI ============ */
+function showView(name){
+  var views = ["beranda","murid","catatan","laporan"];
+  views.forEach(function(v){ $("view-"+v).classList.toggle("active", v===name); });
+  var btns = document.querySelectorAll("nav.bottom button");
+  btns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===name); });
+  if(name==="beranda") renderBeranda();
+  if(name==="murid") renderMurid();
+  if(name==="catatan") renderCatatanList();
+  if(name==="laporan") renderLaporanInit();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.bottom button").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-nav")); });
+});
+
+/* ============ BERANDA ============ */
+function renderBeranda(){
+  $("p-nama").value = S.profile.nama || "";
+  $("p-sekolah").value = S.profile.sekolah || "";
+  $("p-ta").value = S.profile.tahunAjaran || "";
+  $("p-kepsek").value = S.profile.kepsek || "";
+  $("s-murid").textContent = S.students.length;
+  $("s-sesi").textContent = S.sessions.length;
+  var perlu = 0;
+  if(S.sessions.length){
+    var last = S.sessions[S.sessions.length-1];
+    Object.keys(last.entries||{}).forEach(function(k){ if(last.entries[k].status==="perlu_perhatian") perlu++; });
+  }
+  $("s-perlu").textContent = perlu;
+}
+$("p-simpan").addEventListener("click", function(){
+  S.profile.nama = $("p-nama").value.trim();
+  S.profile.sekolah = $("p-sekolah").value.trim() || "";
+  S.profile.tahunAjaran = $("p-ta").value.trim();
+  S.profile.kepsek = $("p-kepsek").value.trim();
+  save(); toast("Profil tersimpan.");
+});
+$("btn-sesi-baru-home").addEventListener("click", function(){ showView("catatan"); });
+$("btn-ekspor").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(S, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cadangan-guru-wali-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("File cadangan diunduh.");
+});
+$("btn-impor").addEventListener("click", function(){ $("file-impor").click(); });
+$("file-impor").addEventListener("change", function(ev){
+  var f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var data = JSON.parse(r.result);
+      if(!data || !Array.isArray(data.students) || !Array.isArray(data.sessions)) throw new Error("format");
+      if(!confirm("Impor akan MENGGANTI semua data guru wali di HP ini dengan isi file cadangan. Lanjutkan?")) return;
+      S = data; save(); renderBeranda(); toast("Cadangan berhasil dipulihkan.");
+    }catch(e){ alert("File cadangan tidak valid."); }
+  };
+  r.readAsText(f);
+  ev.target.value = "";
+});
+$("btn-reset").addEventListener("click", function(){
+  if(!confirm("Hapus SEMUA data guru wali di HP ini? Tindakan ini tidak bisa dibatalkan. Pastikan sudah mengunduh cadangan.")) return;
+  if(!confirm("Yakin hapus semua data?")) return;
+  S = defaultState(); save(); renderBeranda(); toast("Semua data dihapus.");
+});
+
+/* ============ DATA MURID ============ */
+function resetMuridForm(){
+  $("m-id").value=""; $("m-nama").value=""; $("m-kelas").value=""; $("m-wa").value=""; $("m-ortu").value="";
+  $("m-form-title").textContent = "Tambah Murid";
+  $("m-batal").style.display = "none";
+}
+function renderMurid(){
+  $("m-count").textContent = S.students.length;
+  var wrap = $("m-list");
+  if(!S.students.length){
+    wrap.innerHTML = '<div class="empty">Belum ada murid. Tambahkan murid binaan Bapak/Ibu lewat formulir di atas.</div>';
+    return;
+  }
+  wrap.innerHTML = S.students.map(function(st, i){
+    return '<div class="list-item"><div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div>' +
+      '<div class="muted">' + esc(st.kelas || "-") + (st.parent ? " • Ortu: " + esc(st.parent) : "") + (st.wa ? " • WA: " + esc(st.wa) : "") + '</div></div>' +
+      '<button class="btn soft sm" data-edit-murid="' + st.id + '">Ubah</button>' +
+      '<button class="btn warn sm" data-del-murid="' + st.id + '">Hapus</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-edit-murid]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var st = studentById(b.getAttribute("data-edit-murid")); if(!st) return;
+      $("m-id").value = st.id; $("m-nama").value = st.name; $("m-kelas").value = st.kelas||"";
+      $("m-wa").value = st.wa||""; $("m-ortu").value = st.parent||"";
+      $("m-form-title").textContent = "Ubah Data Murid";
+      $("m-batal").style.display = "";
+      window.scrollTo(0,0);
+    });
+  });
+  wrap.querySelectorAll("[data-del-murid]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var st = studentById(b.getAttribute("data-del-murid")); if(!st) return;
+      if(!confirm("Hapus murid " + st.name + "? Catatan milik murid ini di semua sesi juga ikut terhapus.")) return;
+      S.students = S.students.filter(function(x){ return x.id !== st.id; });
+      S.sessions.forEach(function(ss){ if(ss.entries) delete ss.entries[st.id]; });
+      save(); renderMurid(); toast("Murid dihapus.");
+    });
+  });
+}
+$("m-simpan").addEventListener("click", function(){
+  var nama = $("m-nama").value.trim();
+  if(!nama){ alert("Nama murid wajib diisi."); return; }
+  var id = $("m-id").value;
+  var data = { name:nama, kelas:$("m-kelas").value.trim(), wa:$("m-wa").value.trim(), parent:$("m-ortu").value.trim() };
+  if(id){
+    var st = studentById(id); if(st){ Object.assign(st, data); }
+    toast("Data murid diperbarui.");
+  }else{
+    S.students.push(Object.assign({ id: uid() }, data));
+    toast("Murid ditambahkan.");
+  }
+  save(); resetMuridForm(); renderMurid();
+});
+$("m-batal").addEventListener("click", resetMuridForm);
+
+/* ============ CATATAN / SESI ============ */
+var newSessionMedia = "tatap_muka";
+var currentSessionId = null;
+var entryCtx = null; /* {sessionId, studentId, sel:{cat:[codes]}, status} */
+
+document.querySelectorAll("#c-media-row .chip").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    newSessionMedia = ch.getAttribute("data-media");
+    document.querySelectorAll("#c-media-row .chip").forEach(function(x){ x.classList.remove("on-baik"); });
+    ch.classList.add("on-baik");
+  });
+});
+
+function renderCatatanList(){
+  $("cat-list-wrap").style.display = "";
+  $("cat-detail-wrap").style.display = "none";
+  $("cat-entry-wrap").style.display = "none";
+  var today = new Date();
+  var iso = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+  if(!$("c-tanggal").value) $("c-tanggal").value = iso;
+  var wrap = $("c-list");
+  if(!S.sessions.length){
+    wrap.innerHTML = '<div class="empty">Belum ada sesi. Buat sesi pertama lewat formulir di atas.</div>';
+    return;
+  }
+  var sorted = S.sessions.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  wrap.innerHTML = sorted.map(function(ss){
+    var filled = Object.keys(ss.entries||{}).length;
+    return '<div class="list-item"><div class="grow"><div class="name">' + esc(fmtTanggal(ss.date)) + '</div>' +
+      '<div class="muted">' + esc(mediaLabel(ss.media)) + (ss.theme ? " • " + esc(ss.theme) : "") + ' • Terisi ' + filled + ' dari ' + S.students.length + ' murid</div></div>' +
+      '<button class="btn soft sm" data-open-sesi="' + ss.id + '">Buka</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-open-sesi]").forEach(function(b){
+    b.addEventListener("click", function(){ openSession(b.getAttribute("data-open-sesi")); });
+  });
+}
+$("c-buat").addEventListener("click", function(){
+  if(!S.students.length){ alert("Tambahkan dulu data murid di menu DATA MURID."); showView("murid"); return; }
+  var tgl = $("c-tanggal").value;
+  if(!tgl){ alert("Tanggal pertemuan wajib diisi."); return; }
+  var existing = null;
+  S.sessions.forEach(function(ss){ if(ss.date === tgl) existing = ss; });
+  if(existing){
+    if(confirm("Sudah ada sesi pada tanggal ini. Buka sesi yang sudah ada?")){
+      existing.media = newSessionMedia;
+      if($("c-tema").value.trim()) existing.theme = $("c-tema").value.trim();
+      save(); openSession(existing.id);
+    }
+    return;
+  }
+  var ss = { id: uid(), date: tgl, media: newSessionMedia, theme: $("c-tema").value.trim(), entries: {} };
+  S.sessions.push(ss); save();
+  $("c-tema").value = "";
+  toast("Sesi dibuat. Silakan isi catatan per murid.");
+  openSession(ss.id);
+});
+
+function openSession(id){
+  currentSessionId = id;
+  var ss = sessionById(id); if(!ss){ renderCatatanList(); return; }
+  $("cat-list-wrap").style.display = "none";
+  $("cat-entry-wrap").style.display = "none";
+  $("cat-detail-wrap").style.display = "";
+  $("d-judul").textContent = "Sesi " + fmtTanggal(ss.date);
+  $("d-meta").textContent = mediaLabel(ss.media) + (ss.theme ? " • Tema: " + ss.theme : "");
+  var filled = Object.keys(ss.entries||{}).length;
+  $("d-progress").innerHTML = "Terisi <b>" + filled + "</b> dari <b>" + S.students.length + "</b> murid.";
+  var wrap = $("d-list");
+  if(!S.students.length){
+    wrap.innerHTML = '<div class="empty">Belum ada data murid.</div>';
+    return;
+  }
+  wrap.innerHTML = S.students.map(function(st, i){
+    var e = (ss.entries||{})[st.id];
+    var badge = e ? '<span class="badge ' + (e.status==="perlu_perhatian" ? "att" : "ok") + '">' + statusLabel(e.status) + '</span>'
+                  : '<span class="badge grey">Belum diisi</span>';
+    return '<div class="list-item"><div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div>' +
+      '<div class="muted">' + esc(st.kelas || "") + '</div></div>' + badge +
+      '<button class="btn ' + (e ? "soft" : "") + ' sm" data-isi="' + st.id + '">' + (e ? "Ubah" : "Isi") + '</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-isi]").forEach(function(b){
+    b.addEventListener("click", function(){ openEntry(id, b.getAttribute("data-isi")); });
+  });
+  window.scrollTo(0,0);
+}
+$("cat-kembali").addEventListener("click", renderCatatanList);
+$("d-hapus").addEventListener("click", function(){
+  var ss = sessionById(currentSessionId); if(!ss) return;
+  if(!confirm("Hapus sesi " + fmtTanggal(ss.date) + " beserta seluruh catatannya?")) return;
+  S.sessions = S.sessions.filter(function(x){ return x.id !== ss.id; });
+  save(); toast("Sesi dihapus."); renderCatatanList();
+});
+
+/* ---- Editor catatan per murid ---- */
+function openEntry(sessionId, studentId){
+  var ss = sessionById(sessionId); var st = studentById(studentId);
+  if(!ss || !st) return;
+  var old = (ss.entries||{})[studentId] || {};
+  entryCtx = { sessionId: sessionId, studentId: studentId,
+    sel: { akademik: (old.akademik||[]).slice(), karakter: (old.karakter||[]).slice(),
+           nonakademik: (old.nonakademik||[]).slice(), tbtq: (old.tbtq||[]).slice() },
+    status: old.status || "" };
+  $("cat-list-wrap").style.display = "none";
+  $("cat-detail-wrap").style.display = "none";
+  $("cat-entry-wrap").style.display = "";
+  $("e-nama").textContent = st.name;
+  $("e-meta").textContent = fmtTanggal(ss.date) + " • " + mediaLabel(ss.media) + (st.kelas ? " • Kelas " + st.kelas : "");
+  var html = "";
+  CATS.forEach(function(cat){
+    html += '<div class="cat-title">' + esc(BANK[cat].label) + '</div>';
+    Object.keys(BANK[cat].items).forEach(function(code){
+      var on = entryCtx.sel[cat].indexOf(code) >= 0;
+      html += '<button type="button" class="chip' + (on ? " on" : "") + '" data-cat="' + cat + '" data-code="' + code + '"><span class="code">' + code + '</span>' + esc(BANK[cat].items[code]) + '</button>';
+    });
+  });
+  $("e-cats").innerHTML = html;
+  $("e-cats").querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click", function(){
+      var cat = ch.getAttribute("data-cat"), code = ch.getAttribute("data-code");
+      var arr = entryCtx.sel[cat];
+      var idx = arr.indexOf(code);
+      if(idx >= 0){ arr.splice(idx,1); ch.classList.remove("on"); }
+      else{ arr.push(code); ch.classList.add("on"); }
+    });
+  });
+  paintStatusRow();
+  $("e-tindak").value = old.tindakLanjut || "";
+  $("e-khusus").value = old.customNote || "";
+  window.scrollTo(0,0);
+}
+function paintStatusRow(){
+  document.querySelectorAll("#e-status-row .chip").forEach(function(ch){
+    var v = ch.getAttribute("data-status");
+    ch.classList.remove("on-baik","on-perlu");
+    if(entryCtx && entryCtx.status === v) ch.classList.add(v === "baik" ? "on-baik" : "on-perlu");
+  });
+}
+document.querySelectorAll("#e-status-row .chip").forEach(function(ch){
+  ch.addEventListener("click", function(){ if(entryCtx){ entryCtx.status = ch.getAttribute("data-status"); paintStatusRow(); } });
+});
+$("e-kembali").addEventListener("click", function(){ if(entryCtx) openSession(entryCtx.sessionId); });
+$("e-simpan").addEventListener("click", function(){
+  if(!entryCtx) return;
+  var ss = sessionById(entryCtx.sessionId); if(!ss) return;
+  if(!entryCtx.status){ alert("Pilih status dulu: Baik atau Perlu Perhatian."); return; }
+  var total = CATS.reduce(function(n, cat){ return n + entryCtx.sel[cat].length; }, 0);
+  if(total === 0 && !$("e-khusus").value.trim()){
+    if(!confirm("Belum ada pilihan catatan yang dipilih. Simpan hanya dengan status saja?")) return;
+  }
+  ss.entries = ss.entries || {};
+  ss.entries[entryCtx.studentId] = {
+    akademik: entryCtx.sel.akademik, karakter: entryCtx.sel.karakter,
+    nonakademik: entryCtx.sel.nonakademik, tbtq: entryCtx.sel.tbtq,
+    status: entryCtx.status,
+    tindakLanjut: $("e-tindak").value.trim(),
+    customNote: $("e-khusus").value.trim()
+  };
+  save(); toast("Catatan tersimpan.");
+  openSession(entryCtx.sessionId);
+});
+
+/* ============ LAPORAN ============ */
+function sortedSessionsDesc(){ return S.sessions.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }); }
+function fillSessionSelect(sel, keepVal){
+  var cur = keepVal || sel.value;
+  var list = sortedSessionsDesc();
+  sel.innerHTML = list.length
+    ? list.map(function(ss){ return '<option value="' + ss.id + '">' + esc(fmtTanggal(ss.date)) + " — " + esc(mediaLabel(ss.media)) + (ss.theme ? " — " + esc(ss.theme) : "") + '</option>'; }).join("")
+    : '<option value="">(Belum ada sesi)</option>';
+  if(cur && sessionById(cur)) sel.value = cur;
+}
+function renderLaporanInit(){
+  fillSessionSelect($("l-sesi"));
+  fillSessionSelect($("l-sesi-ortu"));
+  if(!$("l-bulan").value){
+    var t = new Date();
+    $("l-bulan").value = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0");
+  }
+}
+function entrySummaryHTML(e){
+  if(!e) return '<span class="muted">Belum ada catatan.</span>';
+  var parts = [];
+  CATS.forEach(function(cat){
+    var s = sentencesFor(cat, e[cat]);
+    if(s) parts.push("<b>" + esc(BANK[cat].label) + ":</b> " + esc(s));
+  });
+  if(e.customNote) parts.push("<b>Catatan khusus:</b> " + esc(e.customNote));
+  if(e.tindakLanjut) parts.push("<b>Tindak lanjut:</b> " + esc(e.tindakLanjut));
+  var badge = ' <span class="badge ' + (e.status==="perlu_perhatian" ? "att" : "ok") + '">' + statusLabel(e.status) + '</span>';
+  return (parts.length ? parts.join("<br>") : '<span class="muted">Hanya status yang tercatat.</span>') + "<br>" + badge;
+}
+function renderJurnal(){
+  var ss = sessionById($("l-sesi").value);
+  var wrap = $("l-jurnal");
+  if(!ss){ wrap.innerHTML = '<div class="empty">Belum ada sesi untuk ditampilkan.</div>'; return null; }
+  var html = '<p class="small" style="margin:0 0 6px"><b>' + esc(fmtTanggal(ss.date)) + '</b> • ' + esc(mediaLabel(ss.media)) + (ss.theme ? " • Tema: " + esc(ss.theme) : "") + "</p>";
+  if(!S.students.length) html += '<div class="empty">Belum ada data murid.</div>';
+  S.students.forEach(function(st, i){
+    var e = (ss.entries||{})[st.id];
+    html += '<div class="list-item"><div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div><div class="small">' + entrySummaryHTML(e) + "</div></div></div>";
+  });
+  wrap.innerHTML = html;
+  return ss;
+}
+$("l-lihat-jurnal").addEventListener("click", renderJurnal);
+
+function monthSessions(ym){
+  return S.sessions.filter(function(ss){ return ss.date.slice(0,7) === ym; })
+                   .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+}
+function latestEntryInMonth(stId, ym){
+  var list = monthSessions(ym), found = null, foundDate = "";
+  list.forEach(function(ss){ var e = (ss.entries||{})[stId]; if(e){ found = e; foundDate = ss.date; } });
+  return found ? { entry: found, date: foundDate, count: list.length } : null;
+}
+function renderRekap(){
+  var ym = $("l-bulan").value;
+  var wrap = $("l-rekap");
+  if(!ym){ wrap.innerHTML = '<div class="empty">Pilih bulan dulu.</div>'; return null; }
+  var list = monthSessions(ym);
+  var html = '<p class="small" style="margin:0 0 6px"><b>Rekap ' + esc(namaBulan(ym)) + '</b> • ' + list.length + ' sesi pertemuan dalam bulan ini.</p>';
+  if(!S.students.length) html += '<div class="empty">Belum ada data murid.</div>';
+  S.students.forEach(function(st, i){
+    var r = latestEntryInMonth(st.id, ym);
+    html += '<div class="list-item"><div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div><div class="small">' +
+      (r ? entrySummaryHTML(r.entry) + '<br><span class="muted">Berdasarkan sesi terakhir bulan ini: ' + esc(fmtTanggal(r.date)) + "</span>"
+         : '<span class="muted">Tidak ada catatan pada bulan ini.</span>') + "</div></div></div>";
+  });
+  wrap.innerHTML = html;
+  return ym;
+}
+$("l-lihat-rekap").addEventListener("click", renderRekap);
+
+/* ---- Cetak ---- */
+function kopHTML(judul, sub){
+  return '<div class="kop"><h1>' + esc((S.profile.sekolah || "SEKOLAH").toUpperCase()) + "</h1>" +
+    "<h2>PROGRAM GURU WALI</h2></div>" +
+    "<h1>" + esc(judul) + "</h1>" + (sub ? '<h2>' + esc(sub) + "</h2>" : "");
+}
+function tableHTML(rows){
+  var html = "<table><thead><tr><th style='width:28px'>No</th><th>Nama Murid</th><th>Akademik</th><th>Karakter</th><th>Non-Akademik</th><th>TBTQ</th><th>Status</th><th>Tindak Lanjut</th></tr></thead><tbody>";
+  rows.forEach(function(r, i){
+    html += "<tr><td>" + (i+1) + "</td><td>" + esc(r.name) + "</td><td>" + esc(r.akademik) + "</td><td>" + esc(r.karakter) + "</td><td>" + esc(r.nonakademik) + "</td><td>" + esc(r.tbtq) + "</td><td>" + esc(r.status) + "</td><td>" + esc(r.tindak) + "</td></tr>";
+  });
+  return html + "</tbody></table>";
+}
+function rowFromEntry(st, e){
+  if(!e) return { name: st.name, akademik:"-", karakter:"-", nonakademik:"-", tbtq:"-", status:"-", tindak:"-" };
+  function cell(cat){
+    var s = sentencesFor(cat, e[cat]);
+    if(cat === "akademik" && e.customNote) s = (s ? s + " " : "") + e.customNote;
+    return s || "-";
+  }
+  return { name: st.name, akademik: cell("akademik"), karakter: cell("karakter"), nonakademik: cell("nonakademik"), tbtq: cell("tbtq"),
+           status: statusLabel(e.status), tindak: e.tindakLanjut || "-" };
+}
+function ttdHTML(){
+  var t = new Date();
+  var tgl = t.getDate() + " " + BULAN_ID[t.getMonth()] + " " + t.getFullYear();
+  return '<table style="border:none; margin-top:26px"><tr>' +
+    '<td style="border:none; width:50%">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(S.profile.kepsek || "........................................") + "</b></td>" +
+    '<td style="border:none; width:50%">...................., ' + tgl + "<br>Guru Wali<br><br><br><br><b>" + esc(S.profile.nama || "........................................") + "</b></td></tr></table>";
+}
+$("l-cetak-jurnal").addEventListener("click", function(){
+  var ss = sessionById($("l-sesi").value);
+  if(!ss){ alert("Belum ada sesi."); return; }
+  var rows = S.students.map(function(st){ return rowFromEntry(st, (ss.entries||{})[st.id]); });
+  $("print-area").innerHTML = kopHTML("JURNAL PERTEMUAN GURU WALI", fmtTanggal(ss.date) + " • " + mediaLabel(ss.media) + (ss.theme ? " • " + ss.theme : "")) +
+    '<p style="margin-top:10px">Guru Wali: <b>' + esc(S.profile.nama || "-") + "</b> • Tahun Ajaran: " + esc(S.profile.tahunAjaran || "-") + "</p>" +
+    tableHTML(rows) + ttdHTML();
+  window.print();
+});
+$("l-cetak-rekap").addEventListener("click", function(){
+  var ym = $("l-bulan").value;
+  if(!ym){ alert("Pilih bulan dulu."); return; }
+  var rows = S.students.map(function(st){
+    var r = latestEntryInMonth(st.id, ym);
+    return rowFromEntry(st, r ? r.entry : null);
+  });
+  $("print-area").innerHTML = kopHTML("LAPORAN BULANAN GURU WALI", "Bulan " + namaBulan(ym)) +
+    '<p style="margin-top:10px">Guru Wali: <b>' + esc(S.profile.nama || "-") + "</b> • Tahun Ajaran: " + esc(S.profile.tahunAjaran || "-") + " • Jumlah sesi bulan ini: " + monthSessions(ym).length + "</p>" +
+    tableHTML(rows) + ttdHTML();
+  window.print();
+});
+
+/* ---- Laporan orang tua ---- */
+function buildParentText(ss, st, e){
+  var lines = [];
+  lines.push("Assalamu'alaikum warahmatullahi wabarakatuh.");
+  lines.push("");
+  lines.push("Bapak/Ibu orang tua/wali dari ananda " + st.name + ", saya " + (S.profile.nama || "guru wali") + ", guru wali di " + (S.profile.sekolah || "sekolah") + ". Berikut laporan perkembangan ananda dari pertemuan guru wali pada " + fmtTanggal(ss.date) + " (" + mediaLabel(ss.media).toLowerCase() + "):");
+  lines.push("");
+  CATS.forEach(function(cat){
+    var s = sentencesFor(cat, e[cat]);
+    if(s) lines.push("• " + BANK[cat].label + ": " + s);
+  });
+  if(e.customNote) lines.push("• Catatan khusus: " + e.customNote);
+  lines.push("");
+  lines.push("Status: " + statusLabel(e.status) + ".");
+  if(e.tindakLanjut) lines.push("Tindak lanjut: " + e.tindakLanjut);
+  lines.push("");
+  lines.push("Mohon dukungan Bapak/Ibu di rumah agar perkembangan ananda semakin baik. Terima kasih atas perhatian dan kerja samanya.");
+  lines.push("");
+  lines.push("Wassalamu'alaikum warahmatullahi wabarakatuh.");
+  return lines.join("\n");
+}
+$("l-muat-ortu").addEventListener("click", function(){
+  var ss = sessionById($("l-sesi-ortu").value);
+  var wrap = $("l-ortu-list");
+  if(!ss){ wrap.innerHTML = '<div class="empty">Belum ada sesi.</div>'; return; }
+  if(!S.students.length){ wrap.innerHTML = '<div class="empty">Belum ada data murid.</div>'; return; }
+  wrap.innerHTML = "";
+  S.students.forEach(function(st, i){
+    var e = (ss.entries||{})[st.id];
+    var div = document.createElement("div");
+    div.className = "list-item";
+    if(!e){
+      div.innerHTML = '<div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div><div class="muted">Belum ada catatan pada sesi ini.</div></div>';
+    }else{
+      var text = buildParentText(ss, st, e);
+      var num = normalizeWA(st.wa);
+      var waUrl = "https://wa.me/" + (num ? num : "") + "?text=" + encodeURIComponent(text);
+      div.innerHTML = '<div class="grow"><div class="name">' + (i+1) + ". " + esc(st.name) + '</div>' +
+        '<div class="muted">' + (st.parent ? "Ortu: " + esc(st.parent) + " • " : "") + (st.wa ? esc(st.wa) : "Nomor WA ortu belum diisi") + '</div>' +
+        '<details class="more"><summary>Pratinjau laporan</summary><div class="report-text">' + esc(text) + "</div></details></div>";
+      var btnCopy = document.createElement("button"); btnCopy.className = "btn soft sm"; btnCopy.textContent = "Salin";
+      btnCopy.addEventListener("click", function(){
+        function done(){ toast("Laporan " + st.name + " tersalin."); }
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); }); }
+        else{ fallbackCopy(text); done(); }
+      });
+      var btnWa = document.createElement("a"); btnWa.className = "btn sm"; btnWa.textContent = "Kirim WA"; btnWa.href = waUrl; btnWa.target = "_blank"; btnWa.rel = "noopener";
+      div.appendChild(btnCopy); div.appendChild(btnWa);
+    }
+    wrap.appendChild(div);
+  });
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ============ INIT ============ */
+renderBeranda();
+</script>
+</body>
+</html>
